@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OEE Calculator Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>📊 Overall Equipment Effectiveness (OEE) Dashboard</h1>
+            <p class="subtitle">Real-time manufacturing performance analysis</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        
+        <!-- Loading State -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading OEE data...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error" class="error" style="display: none;">
+            <h3>❌ Error Loading Data</h3>
+            <p id="error-message"></p>
+            <button onclick="loadData()" class="btn btn-primary">Retry</button>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div id="dashboard" style="display: none;">
+            
+            <!-- Data Summary Section -->
+            <section class="summary-section">
+                <h2>📋 Data Summary</h2>
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <div class="summary-icon">📊</div>
+                        <div class="summary-content">
+                            <h3 id="status-records">-</h3>
+                            <p>Status Records</p>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">🏭</div>
+                        <div class="summary-content">
+                            <h3 id="production-records">-</h3>
+                            <p>Production Records</p>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">⚙️</div>
+                        <div class="summary-content">
+                            <h3 id="equipment-count">-</h3>
+                            <p>Equipment Units</p>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">📅</div>
+                        <div class="summary-content">
+                            <h3 id="date-range">-</h3>
+                            <p>Date Range</p>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">🗓️</div>
+                        <div class="summary-content">
+                            <h3 id="total-days">-</h3>
+                            <p>Total Days</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Overall Summary Table -->
+            <section class="overall-section">
+                <h2>🏆 Overall Performance Summary</h2>
+                <div class="table-container">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Value</th>
+                                <th>Category</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Availability (A)</td>
+                                <td id="overall-availability" class="metric-value">-</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>Performance (P)</td>
+                                <td id="overall-performance" class="metric-value">-</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>Quality (Q)</td>
+                                <td id="overall-quality" class="metric-value">-</td>
+                                <td>-</td>
+                            </tr>
+                            <tr class="overall-row">
+                                <td><strong>Overall OEE</strong></td>
+                                <td id="overall-oee" class="metric-value"><strong>-</strong></td>
+                                <td id="overall-category" class="category-badge"><strong>-</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Equipment Daily OEE Table -->
+            <section class="daily-section">
+                <div class="section-header">
+                    <h2>📈 Equipment Daily Performance</h2>
+                    <div class="filter-container">
+                        <label for="equipment-filter">Filter by Equipment:</label>
+                        <select id="equipment-filter" class="filter-select">
+                            <option value="all">All Equipment</option>
+                            <!-- Options will be populated by JavaScript -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="daily-table">
+                        <thead>
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Date</th>
+                                <th>Availability</th>
+                                <th>Performance</th>
+                                <th>Quality</th>
+                                <th>OEE</th>
+                                <th>Category</th>
+                            </tr>
+                        </thead>
+                        <tbody id="daily-table-body">
+                            <!-- Rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Table Info -->
+                <div class="table-info">
+                    <p id="table-info-text">Showing all equipment data</p>
+                </div>
+            </section>
+
+            <!-- Performance Metrics -->
+            <section class="metrics-section">
+                <h2>⚡ Performance Metrics</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Calculation Time</h3>
+                        <p id="calc-time">- ms</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Data Points Processed</h3>
+                        <p id="data-points">-</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Production Coverage</h3>
+                        <p id="production-coverage">-%</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 OEE Calculator Dashboard | Technical Test - IoT Application Engineer</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>

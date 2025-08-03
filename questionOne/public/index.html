@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Downtime Aggregation Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Chart.js untuk charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    
+    <!-- Vis.js untuk timeline -->
+    <script src="https://cdn.jsdelivr.net/npm/vis-timeline@7.7.3/standalone/umd/vis-timeline-graph2d.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/vis-timeline@7.7.3/styles/vis-timeline-graph2d.min.css" rel="stylesheet" type="text/css" />
+    
+    <!-- Font Awesome untuk icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="title-section">
+                    <h1><i class="fas fa-chart-line"></i> IoT Downtime Aggregation Dashboard</h1>
+                    <p>Real-time equipment status monitoring and downtime analysis</p>
+                </div>
+                <div class="status-indicator" id="apiStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connecting...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Control Panel -->
+        <section class="control-panel">
+            <div class="controls">
+                <div class="control-group">
+                    <label for="equipmentFilter">
+                        <i class="fas fa-cog"></i> Equipment Filter
+                    </label>
+                    <select id="equipmentFilter">
+                        <option value="all">All Equipment</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="dateFilter">
+                        <i class="fas fa-calendar"></i> Date Filter
+                    </label>
+                    <input type="date" id="dateFilter">
+                </div>
+                
+                <div class="control-group">
+                    <button id="processBtn" class="btn btn-primary">
+                        <i class="fas fa-play"></i> Process Data
+                    </button>
+                    <button id="refreshBtn" class="btn btn-secondary">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Indicator -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Processing downtime data...</p>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <section class="summary-section">
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <div class="card-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 id="totalDowntime">0</h3>
+                        <p>Total Downtime Events</p>
+                    </div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="card-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 id="affectedEquipments">0</h3>
+                        <p>Equipment Affected</p>
+                    </div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="card-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 id="timeSpan">0</h3>
+                        <p>Days Analyzed</p>
+                    </div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="card-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 id="mergeConflicts">0</h3>
+                        <p>Merge Conflicts</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Timeline Visualization -->
+            <section class="chart-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-timeline"></i> Equipment Status Timeline</h2>
+                    <div class="timeline-controls">
+                        <div class="legend">
+                            <span class="legend-item">
+                                <span class="legend-color running"></span> Running
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color idle"></span> Idle
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color down"></span> Down
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color offline"></span> Offline
+                            </span>
+                        </div>
+                        <button id="timelineZoomFit" class="btn btn-sm">
+                            <i class="fas fa-expand-arrows-alt"></i> Fit View
+                        </button>
+                        <button id="exportTimelineBtn" class="btn btn-sm">
+                            <i class="fas fa-camera"></i> Export Image
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Timeline Container -->
+                <div class="timeline-container">
+                    <div id="timelineVisualization" class="timeline-chart"></div>
+                </div>
+                
+                <!-- Timeline Info Panel -->
+                <div class="timeline-info" id="timelineInfo">
+                    <div class="info-content">
+                        <h4>Timeline Information</h4>
+                        <div id="timelineDetails">
+                            <p><strong>Track Order:</strong> Status → Manual → Merged</p>
+                            <p><strong>Status:</strong> Original equipment status data</p>
+                            <p><strong>Manual:</strong> Manual override periods (higher priority)</p>
+                            <p><strong>Merged:</strong> Final result after manual override</p>
+                            <br>
+                            <p>Select a period in the timeline to view details</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Tables and Charts -->
+            <div class="data-visualization">
+                <!-- Charts Section -->
+                <section class="charts-grid">
+                    <!-- Downtime by Equipment Chart -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-bar"></i> Downtime by Equipment</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="equipmentChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Downtime by Reason Chart -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-pie"></i> Downtime by Reason</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="reasonChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Daily Trend Chart -->
+                    <div class="chart-card full-width">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-line"></i> Daily Downtime Trend</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Aggregation Table -->
+                <section class="table-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-table"></i> Downtime Aggregation Results</h2>
+                        <div class="table-controls">
+                            <button id="exportCsv" class="btn btn-sm">
+                                <i class="fas fa-download"></i> Export CSV
+                            </button>
+                            <button id="exportJson" class="btn btn-sm">
+                                <i class="fas fa-file-code"></i> Export JSON
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="aggregationTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Equipment</th>
+                                    <th>Date</th>
+                                    <th>Reason</th>
+                                    <th>Total Occurrence</th>
+                                    <th>Source</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="aggregationTableBody">
+                                <tr>
+                                    <td colspan="6" class="no-data">
+                                        <i class="fas fa-info-circle"></i>
+                                        No data available. Click "Process Data" to load results.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+    
+            </div>
+        </div>
+
+        <!-- Processing Details Modal -->
+        <div class="modal" id="detailsModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-info-circle"></i> Processing Details</h3>
+                    <button class="modal-close" id="modalClose">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="details-tabs">
+                        <button class="tab-btn active" data-tab="merge">Merge Process</button>
+                        <button class="tab-btn" data-tab="conflicts">Conflicts</button>
+                        <button class="tab-btn" data-tab="splits">Midnight Splits</button>
+                        <button class="tab-btn" data-tab="raw">Raw Data</button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <div class="tab-panel active" id="mergeTab">
+                            <div id="mergeDetails"></div>
+                        </div>
+                        <div class="tab-panel" id="conflictsTab">
+                            <div id="conflictDetails"></div>
+                        </div>
+                        <div class="tab-panel" id="splitsTab">
+                            <div id="splitDetails"></div>
+                        </div>
+                        <div class="tab-panel" id="rawTab">
+                            <div id="rawDataDetails"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 IoT Downtime Aggregation System | 
+                <span id="lastUpdate">Last updated: Never</span> |
+                <a href="/api/health" target="_blank">API Status</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Main JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
